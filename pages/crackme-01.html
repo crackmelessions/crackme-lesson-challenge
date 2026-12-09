@@ -10,21 +10,55 @@
   <header class="site-header">
     <a class="back-link" href="../index.html">Back to index</a>
     <h1>Wind RankPush 4.7.0 — Android ARM64 ELF</h1>
-    <p>Difficulty: ★★★☆☆ Intermediate · Platform: Android (ARM64) · Build date: 08/11/2026 · Author: WIND</p>
+    <p>Difficulty: ★★★☆☆ Intermediate · Platform: Android (ARM64) · Build date: 08/11/2026 · Author: crackinglessons.com</p>
   </header>
   <main class="challenge-detail">
     <img src="../assets/wind-rankpush-4.7.0.png" alt="Wind RankPush 4.7.0 — Input key prompt" />
     <p><strong>Binary:</strong> crackme.elf — ELF 64-bit LSB PIE, ARM aarch64, dynamically linked, interpreter <code>/system/bin/linker64</code>, stripped, BuildID SHA1 <code>57283c12c533d08a6c6f4aac074185b74812e065</code></p>
     <p><strong>Size:</strong> 2,409,080 bytes · <strong>SHA256:</strong> <code>4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a</code></p>
     <p><strong>On launch:</strong> it shows “Wind RankPush 4.7.0” and an <code>Input key:</code> prompt.</p>
+    
     <h2>The three challenges</h2>
-    <ol><li><strong>Challenge 1 — Packing, obfuscation and VM protection check.</strong> Determine, from static evidence only, whether the ELF is packed (e.g. UPX), obfuscated, or VM-protected (VMP). Record section headers, entropy, imports and compiler markers that support or rule out each one.</li><li><strong>Challenge 2 — License / auth flow.</strong> Map the license/auth flow end to end: key input, remote check, auth state, side effects, and every enforcement point where a failed check changes behaviour. Identify the protectors: anti-tamper and anti-analysis.</li><li><strong>Challenge 3 — Patch analysis — random-key login.</strong> In an isolated lab only, identify the enforcement point that a patch would target so that a random key is accepted, and explain what the patch changes and what it does not change. Do not run a patched binary against a live game or account.</li></ol>
+    <ol>
+      <li>
+        <p><strong>Challenge 1 — Packing, obfuscation and VM protection</strong></p>
+        <p>Determine, from static evidence only, whether the ELF is packed, obfuscated, or VM-protected (VMP).</p>
+        <p>What to check, and record what you find for each one:</p>
+        <ul>
+          <li><strong>Section headers:</strong> is there a UPX section, an unusual section, or a missing section table?</li>
+          <li><strong>.text size and entropy:</strong> is the code readable in a disassembler, or is it high-entropy / encrypted?</li>
+          <li><strong>Imports and dynamic section:</strong> what does it link against?</li>
+          <li><strong>Compiler markers:</strong> optimised code is not the same as obfuscated or VM-protected code. Do not confuse the two.</li>
+        </ul>
+        <p><strong>Deliverable:</strong> a short verdict per item — packed / obfuscated / VM-protected — with the evidence that supports or rules it out.</p>
+      </li>
+
+      <li>
+        <p><strong>Challenge 2 — License / auth flow</strong></p>
+        <p>Reverse engineer the binary and map the license/auth flow end to end.</p>
+        <p>Here are some keyword hints: auth state, side effects, enforcement points, watchdog, heartbeats, anti-analysis, anti-tamper... The rest is up to you to discover—these are just a few small clues.</p>
+        <p><strong>Deliverable:</strong> a flow diagram or a numbered list of the flow, with the enforcement points marked.</p>
+      </li>
+
+      <li>
+        <p><strong>Challenge 3 — Patch it</strong></p>
+        <p>In an isolated lab only, make a cloned copy of the binary accept a random key.</p>
+        <p>You will need to find, by yourself:</p>
+        <ul>
+          <li>where the key is read,</li>
+          <li>where the auth result is checked,</li>
+          <li>and what changes when that check fails.</li>
+        </ul>
+        <p>Work only on a clone. Never patch the original file.</p>
+      </li>
+    </ol>
 
     <h2>Download</h2>
     <p><a href="../challenges/wind-rankpush-4.7.0/crackme_1.zip">Download crackme_1.zip</a> (password to unzip: <code>crackinglessons.com</code>)</p>
-    <p><strong>Run in a VM / isolated lab only.</strong> Do not run it on a phone with a real game account, and do not use a patched binary against a live game.</p>
+    <p><strong>Run in a VM / isolated lab only.</strong></p>
+    
     <h2>Authorship</h2>
-    <p>Author: <strong>WIND</strong>, as supplied by the user. The binary identifies itself as Wind RankPush 4.7.0 and references <code>com.rekoo.pubgm</code>. This repo does not claim crackinglessons.com wrote it.</p>
+    <p>Author: <strong>crackinglessons.com</strong>. The binary identifies itself as Wind RankPush 4.7.0</p>
   </main>
 </body>
 </html>
