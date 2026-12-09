@@ -15,8 +15,6 @@ Rules:
 
 - It must be a crackme made for learning, not real commercial software
   in live use. Keep the original author and original source link.
-  Do not claim someone else's work as your own. If the author is
-  unknown, say “unverified” — do not invent one.
 - It must run in a VM / isolated lab. Say so in the README.
 - No malware, no network call to a live service, no real account.
 
@@ -24,9 +22,7 @@ Rules:
 
 1. Create `solutions/<slug>/SOLUTION.md`
 2. Write, in order: tools used → method → steps → result.
-3. Put the method first. Do not put a flag / serial / patch in the
-   first line, and do not give instructions for using a patched
-   binary against a live game or account.
+3. Put the method first. 
 
 ## Fix something
 
