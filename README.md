@@ -27,11 +27,8 @@ against a live game.**
 
 ## Authorship — read this first
 
-Author: **WIND**, as supplied by the user on 2026-12-09. The binary
-identifies itself as Wind RankPush 4.7.0 and references
-`com.rekoo.pubgm`. This repo does **not** claim crackinglessons.com
-wrote it — that was an earlier unverified suggestion, and it is
-corrected here.
+Author: **crackinglessons.com**, as supplied by the user on 2026-12-09. The binary
+identifies itself as Wind RankPush 4.7.0
 
 ## The three challenges
 
@@ -87,12 +84,9 @@ You will need to find, by yourself:
 - where the auth result is checked,
 - and what changes when that check fails.
 
-Work only on a clone. Never patch the original file, and never
-run a patched binary against a live game or account.
+Work only on a clone. Never patch the original file.
 
-No hints for this challenge are in this README. If you are stuck
-after trying, the hints are in `solutions/` — read them only
-after you tried.
+No hints for this challenge are in this README. 
 
 ## Tools
 
@@ -142,11 +136,7 @@ else's work as your own.
 ## Disclaimer
 
 This binary is presented for reverse engineering study in an
-isolated environment only. It references a commercial mobile
-game package (`com.rekoo.pubgm`). Do not use it, or a patched
-version of it, to play, to cheat, or to bypass a licence in a
-live game. That would violate the game's terms and, in many
-places, the law.
+isolated environment only.
 
 ## License
 
