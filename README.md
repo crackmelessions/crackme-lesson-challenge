@@ -142,6 +142,6 @@ isolated environment only.
 
 This repo is released under the Unlicense — see [LICENSE](LICENSE).
 Do anything with the repo files: copy, fork, remix, teach with them.
-The challenge binary itself is a user-supplied file, author WIND;
+The challenge binary itself is a user-supplied file, author crackinglessons.com;
 the Unlicense covers the repo's own text and structure, not a
 claim of ownership over that binary.
