@@ -1,0 +1,25 @@
+{
+  "id": "wind-rankpush-4.7.0",
+  "number": 1,
+  "slug": "wind-rankpush-4.7.0",
+  "title": "Wind RankPush 4.7.0 — Android ARM64 ELF",
+  "arch": "aarch64",
+  "format": "ELF 64-bit LSB PIE, Android/Linux",
+  "platform": "Android (ARM64)",
+  "difficulty": 3,
+  "difficulty_label": "Intermediate",
+  "tools": [
+    "Ghidra",
+    "radare2 / Cutter",
+    "readelf",
+    "strings",
+    "Frida (lab only)"
+  ],
+  "binary": "crackme.elf",
+  "binary_size_bytes": 2409080,
+  "binary_sha256": "4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a",
+  "build_date": "2026-11-08",
+  "author": "WIND",
+  "zip_password": "crackinglessons.com",
+  "file": "crackme_1.zip"
+}

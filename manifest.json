@@ -1,0 +1,71 @@
+{
+  "repo": "crackmelessions/crackme-lesson-challenge",
+  "name": "CrackMe Lesson Challenge — Wind RankPush 4.7.0",
+  "version": "1.0.0",
+  "license": "Unlicense",
+  "zip_password": "crackinglessons.com",
+  "generatedAt": "2026-12-09T07:44:00+07:00",
+  "source_note": "manifest.json is the single source of truth. index.html and pages/*.html are built from it. The ZIP is the same site, packaged for offline use.",
+  "items": [
+    {
+      "id": "wind-rankpush-4.7.0",
+      "number": 1,
+      "slug": "wind-rankpush-4.7.0",
+      "title": "Wind RankPush 4.7.0 — Android ARM64 ELF",
+      "anchor": "wind-rankpush-4.7.0",
+      "pageFile": "crackme-01.html",
+      "image": "assets/wind-rankpush-4.7.0.png",
+      "arch": "aarch64",
+      "format": "ELF 64-bit LSB PIE, Android/Linux",
+      "interpreter": "/system/bin/linker64",
+      "build_date": "2026-11-08",
+      "build_date_note": "08/11/2026 (dd/mm/yyyy), as supplied by the user",
+      "author": "WIND",
+      "author_note": "Author as supplied by the user on 2026-12-09: WIND. The binary identifies itself as Wind RankPush 4.7.0.",
+      "file": "challenges/wind-rankpush-4.7.0/crackme_1.zip",
+      "file_sha256_zip": "db6329094d109416152b3248ac718a95a2e1af3ca66ac07fdd9a8f5b32fddb89",
+      "binary": "crackme.elf",
+      "binary_size_bytes": 2409080,
+      "binary_sha256": "4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a",
+      "binary_stripped": true,
+      "binary_build_id_sha1": "57283c12c533d08a6c6f4aac074185b74812e065",
+      "difficulty": 3,
+      "difficulty_label": "Intermediate",
+      "platform": "Android (ARM64)",
+      "tools": [
+        "Ghidra",
+        "radare2 / Cutter",
+        "readelf",
+        "strings",
+        "Frida (lab only)"
+      ],
+      "summary": "Android ARM64 ELF that presents a Wind RankPush 4.7.0 key prompt. Three staged challenges: (1) check for packing, obfuscation and VM protection, (2) map the license/auth flow, its side effects, auth state and enforcement points, and its anti-tamper / anti-analysis protectors, (3) analyse the patch point for a random-key login in an isolated lab only.",
+      "content": "Wind RankPush 4.7.0, Android ARM64 ELF. On launch it shows a key prompt (Input key:). Challenge 1: determine whether it is packed, obfuscated or VM-protected. Challenge 2: reverse engineer it and map the license/auth flow — side effects, auth state, enforcement points and protectors (anti-tamper, anti-analysis). Challenge 3: analyse the patch that would make a random key log in successfully, in an isolated lab only. Do not use a patched binary against a live game or account.",
+      "challenges": [
+        {
+          "id": "1",
+          "title": "Packing, obfuscation and VM protection check",
+          "objective": "Determine, from static evidence only, whether the ELF is packed (e.g. UPX), obfuscated, or VM-protected (VMP). Record section headers, entropy, imports and compiler markers that support or rule out each one."
+        },
+        {
+          "id": "2",
+          "title": "License / auth flow",
+          "objective": "Map the license/auth flow end to end: key input, remote check, auth state, side effects, and every enforcement point where a failed check changes behaviour. Identify the protectors: anti-tamper and anti-analysis."
+        },
+        {
+          "id": "3",
+          "title": "Patch analysis — random-key login",
+          "objective": "In an isolated lab only, identify the enforcement point that a patch would target so that a random key is accepted, and explain what the patch changes and what it does not change. Do not run a patched binary against a live game or account."
+        }
+      ],
+      "downloadLinks": [
+        {
+          "href": "challenges/wind-rankpush-4.7.0/crackme_1.zip",
+          "text": "Download crackme_1.zip"
+        }
+      ],
+      "url": "https://github.com/crackmelessions/crackme-lesson-challenge",
+      "original_note": "Screenshot: Wind RankPush 4.7.0, Time 07:43:59 09/12/2026, Input key prompt."
+    }
+  ]
+}
