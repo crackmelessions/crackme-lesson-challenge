@@ -54,21 +54,7 @@ VM-protected — with the evidence that supports or rules it out.
 
 Reverse engineer the binary and map the license/auth flow end to end.
 
-Map, in order:
-
-1. **Key input** — where the `Input key:` value is read and stored.
-2. **Remote check** — how the key is sent. Note what is checked
-   locally versus remotely.
-3. **Auth state** — what state is kept after a check, and where
-   it lives (memory, file, or elsewhere).
-4. **Side effects** — what else happens on a successful or a
-   failed check, besides printing a message.
-5. **Enforcement points** — every place where a failed check
-   changes behaviour (exit, block, degraded mode). List them all,
-   not just the first one you find.
-6. **Protectors** — anti-tamper and anti-analysis: what detects
-   a debugger, a modified binary, or a hooked function, and
-   what happens when it triggers.
+"Here are some keyword hints: auth state, side effects, enforcement points, watchdog, heartbeats, anti-analysis, anti-tamper... The rest is up to you to discover—these are just a few small clues."
 
 Deliverable: a flow diagram or a numbered list of the flow,
 with the enforcement points marked.
