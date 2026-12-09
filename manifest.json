@@ -65,7 +65,44 @@
         }
       ],
       "url": "https://github.com/crackmelessions/crackme-lesson-challenge",
-      "original_note": "Screenshot: Wind RankPush 4.7.0, Time 07:43:59 09/12/2026, Input key prompt."
+      "original_note": "Screenshot: Wind RankPush 4.7.0, Time 07:43:59 09/12/2026, Input key prompt.",
+      "patch_basis": {
+        "clone": "cp crackme.elf crackme_patched.elf; work only on the clone; original SHA256 4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a",
+        "anchors": [
+          {
+            "string": "Input key: ",
+            "va": "0x6f4b4",
+            "xref_va": "0xc99e0",
+            "note": "11 bytes, isatty at 0xc99d4, input read at 0xc9a00 into sp+0x88"
+          },
+          {
+            "string": "Cannot start. Check your key and connection, then try again.",
+            "va": "0x5136e",
+            "xref_va": "0xc5064",
+            "note": "60 bytes, mov w2, #0x3c at 0xc5070"
+          },
+          {
+            "string": "SSL: public key does not match pinned public key!",
+            "va": "0x52766",
+            "xref_va": "0x1347dc",
+            "note": "SSL pinning present"
+          },
+          {
+            "string": "/data/local/tmp/WindRankPushValues.json",
+            "va": "0x6f48e",
+            "note": "auth state / values file"
+          }
+        ],
+        "entry": "0xbb2d0",
+        "text_range": "0xbb2d0-0x21a830",
+        "patch_options": [
+          "NOP the conditional branch (d503201f)",
+          "Invert cbz/cbnz or b.ne/b.eq",
+          "Force auth return mov w0, #0/#1"
+        ],
+        "verify": "Run the patched clone in an isolated emulator with a random key e.g. TEST-1234; success path instead of 'Cannot start…'; check WindRankPushValues.json",
+        "limits": "Client patch cannot fix a server-side check; do not run a patched binary against a live game or account"
+      }
     }
   ]
 }
