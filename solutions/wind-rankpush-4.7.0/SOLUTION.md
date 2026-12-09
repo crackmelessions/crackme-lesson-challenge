@@ -1,3 +1,11 @@
+# ⚠️ SPOILER — do not read this before you tried Challenge 3
+
+This file contains the anchors and the patch method. It is here
+only for after you tried, or if you are truly stuck. Reading it
+first ruins the challenge.
+
+---
+
 # Solution — Wind RankPush 4.7.0 (patch workflow)
 
 This is a method, not a ready-made patched binary. Build the

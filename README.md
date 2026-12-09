@@ -43,15 +43,11 @@ obfuscated, or VM-protected (VMP).
 What to check, and record what you find for each one:
 
 - Section headers: is there a UPX section, an unusual section, or
-  a missing section table? (Static check: standard sections
-  `.text`, `.rodata`, `.data`, `.got` are present; no UPX marker
-  was found in the section names.)
+  a missing section table?
 - `.text` size and entropy: is the code readable in a disassembler,
   or is it high-entropy / encrypted?
-- Imports and dynamic section: `BIND_NOW`, `liblog`, `libandroid`,
-  `libz`, `libEGL`, `libGLESv2`, `libc`, `libm`, `libdl`.
-- Compiler markers in `.comment`: Android clang 18.0.1 with
-  `+pgo, +bolt, +lto` — optimised code is not the same as
+- Imports and dynamic section: what does it link against?
+- Compiler markers: optimised code is not the same as
   obfuscated or VM-protected code. Do not confuse the two.
 
 Deliverable: a short verdict per item — packed / obfuscated /
@@ -64,13 +60,10 @@ Reverse engineer the binary and map the license/auth flow end to end.
 Map, in order:
 
 1. **Key input** — where the `Input key:` value is read and stored.
-2. **Remote check** — how the key is sent (the binary contains
-   `Authorization: Bearer`, `auth=Bearer %s`, SSL certificate
-   pinning strings, and “Cannot start. Check your key and
-   connection, then try again.”). Note what is checked locally
-   versus remotely.
+2. **Remote check** — how the key is sent. Note what is checked
+   locally versus remotely.
 3. **Auth state** — what state is kept after a check, and where
-   it lives (memory, file — note `/data/local/tmp/WindRankPushValues.json`).
+   it lives (memory, file, or elsewhere).
 4. **Side effects** — what else happens on a successful or a
    failed check, besides printing a message.
 5. **Enforcement points** — every place where a failed check
@@ -83,98 +76,23 @@ Map, in order:
 Deliverable: a flow diagram or a numbered list of the flow,
 with the enforcement points marked.
 
-### Challenge 3 — Patch analysis: build a patched clone
+### Challenge 3 — Patch it
 
-Goal: build a patched copy that accepts a random key, in an
-isolated lab only. Do **not** patch the original file, and do
-**not** run a patched binary against a live game or account.
+In an isolated lab only, make a cloned copy of the binary accept
+a random key.
 
-#### Step 0 — Clone the file, never patch the original
+You will need to find, by yourself:
 
-```bash
-# in an isolated VM / emulator, no real game account
-cp crackme.elf crackme_original.elf
-cp crackme.elf crackme_patched.elf
-sha256sum crackme.elf crackme_original.elf crackme_patched.elf
-# all three must match at this point:
-# 4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a
-```
+- where the key is read,
+- where the auth result is checked,
+- and what changes when that check fails.
 
-Work only on `crackme_patched.elf`. Keep the original hash above
-as your proof that the clone started clean.
+Work only on a clone. Never patch the original file, and never
+run a patched binary against a live game or account.
 
-#### Step 1 — Find the two anchors (verified by static analysis)
-
-| Anchor | Virtual address | File offset | Xref (VA) | What it proves |
-| --- | --- | --- | --- | --- |
-| `Input key: ` | `0x6f4b4` | `0x6f4b4` | `0xc99e0` | key prompt, 11 bytes (`mov w2, #0xb` at `0xc99ec`) |
-| `Cannot start. Check your key and connection, then try again.` | `0x5136e` | `0x5136e` | `0xc5064` | failure path, 60 bytes (`mov w2, #0x3c` at `0xc5070`) |
-| `SSL: public key does not match pinned public key!` | `0x52766` | `0x52766` | `0x1347dc` | SSL pinning is present — a client patch cannot fix a server check |
-| `/data/local/tmp/WindRankPushValues.json` | `0x6f48e` | `0x6f48e` | string present, xref not a simple adrp+add | auth state / values file to watch in the lab |
-
-How to find them yourself: `strings -t x crackme.elf | grep -E 'Input key|Cannot start|WindRankPushValues'`, then in Ghidra search for the address and list cross-references. Entry point is `0xbb2d0`, `.text` is `0xbb2d0-0x21a830` (size `0x15f560`), stripped, LTO/PGO/BOLT optimised — so do not expect one small clean auth function. The prompt and the failure message live in the same large, optimised region around `0xc4b70-0xc9a04`.
-
-At `0xc99d0-0xc9a00` you can see the prompt flow in disassembly:
-`isatty` at `0xc99d4`, then the `Input key: ` print at `0xc99e0-0xc99f0`, then the input read at `0xc9a00` (`bl d167c`) into a buffer at `sp+0x88`.
-
-#### Step 2 — Find the enforcement point
-
-1. In Ghidra, go to the xref at `0xc5064` (failure message) and
-   walk backwards to the conditional branch that reaches it.
-   Look for `cbz / cbnz / tbz / tbnz / b.ne / b.eq` on the auth
-   result — that branch **is** the enforcement point.
-2. Set a breakpoint in the emulator **after** the remote auth
-   call and **before** that branch. Run with a random key, for
-   example `TEST-1234`, and record: auth return value, auth
-   state, and which branch is taken.
-3. Also record the other enforcement points from Challenge 2.
-   A patch that only fixes the first branch will fail if a
-   second check runs afterwards. List them all before patching.
-
-#### Step 3 — Patch the clone (three equivalent options, pick one)
-
-Patch `crackme_patched.elf` only, in Ghidra (Patch Instruction)
-or with a hex editor at the file offset that matches the VA
-(`file offset = VA` for `.rodata` / `.text` in this ELF — verify
-it in `readelf -S` before you edit).
-
-- **Option A — NOP the branch:** replace the conditional branch
-  with `NOP` (`d503201f`). The failure path is never taken.
-- **Option B — Invert the branch:** `cbz` (`0x34…`) ↔ `cbnz`
-  (`0x35…`), `b.ne` (`0x54…`) ↔ `b.eq`. Success and failure swap.
-- **Option C — Force the auth result:** at the instruction that
-  sets the auth return value, write `mov w0, #0` (`52800000`)
-  or `mov w0, #1` (`52800020`) — whichever value means success
-  in the function you traced. Check the decompiler first; do
-  not guess the value.
-
-Do not patch by string: changing `Cannot start…` to another
-message does not change the auth result. The patch must change
-the branch or the return value.
-
-#### Step 4 — Verify the patched clone in the lab
-
-```bash
-sha256sum crackme_patched.elf   # must differ from the original now
-# run ONLY in an emulator / isolated VM, no real account, no live game
-# input a random key, e.g. TEST-1234
-# expected, if the patch worked: no "Cannot start…" message,
-# the success path runs instead
-# check: /data/local/tmp/WindRankPushValues.json — was it created / changed?
-```
-
-If it still shows `Cannot start…`, your patch hit the wrong
-branch or a second enforcement point — go back to Step 2, do
-not try random bytes.
-
-#### Step 5 — What a patch does NOT do
-
-- It does not fix a server-side check. SSL pinning
-  (`0x52766`) and the remote `Authorization: Bearer` check
-  cannot be patched from the client.
-- It does not make the software licensed, and it does not
-  make it safe or allowed to use in a live game. This
-  challenge is to understand enforcement, in a lab.
+No hints for this challenge are in this README. If you are stuck
+after trying, the hints are in `solutions/` — read them only
+after you tried.
 
 ## Tools
 

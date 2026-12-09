@@ -40,22 +40,22 @@
         "Frida (lab only)"
       ],
       "summary": "Android ARM64 ELF that presents a Wind RankPush 4.7.0 key prompt. Three staged challenges: (1) check for packing, obfuscation and VM protection, (2) map the license/auth flow, its side effects, auth state and enforcement points, and its anti-tamper / anti-analysis protectors, (3) analyse the patch point for a random-key login in an isolated lab only.",
-      "content": "Wind RankPush 4.7.0, Android ARM64 ELF. On launch it shows a key prompt (Input key:). Challenge 1: determine whether it is packed, obfuscated or VM-protected. Challenge 2: reverse engineer it and map the license/auth flow — side effects, auth state, enforcement points and protectors (anti-tamper, anti-analysis). Challenge 3: analyse the patch that would make a random key log in successfully, in an isolated lab only. Do not use a patched binary against a live game or account.",
+      "content": "Wind RankPush 4.7.0, Android ARM64 ELF. On launch it shows a key prompt (Input key:). Challenge 1: determine whether it is packed, obfuscated or VM-protected. Challenge 2: reverse engineer it and map the license/auth flow — side effects, auth state, enforcement points and protectors (anti-tamper, anti-analysis). Challenge 3: in an isolated lab only, make a cloned copy accept a random key. Do not use a patched binary against a live game or account.",
       "challenges": [
         {
           "id": "1",
           "title": "Packing, obfuscation and VM protection check",
-          "objective": "Determine, from static evidence only, whether the ELF is packed (e.g. UPX), obfuscated, or VM-protected (VMP). Record section headers, entropy, imports and compiler markers that support or rule out each one."
+          "objective": "Determine whether the ELF is packed, obfuscated, or VM-protected."
         },
         {
           "id": "2",
           "title": "License / auth flow",
-          "objective": "Map the license/auth flow end to end: key input, remote check, auth state, side effects, and every enforcement point where a failed check changes behaviour. Identify the protectors: anti-tamper and anti-analysis."
+          "objective": "Map the license/auth flow: key input, remote check, auth state, side effects, enforcement points and protectors."
         },
         {
           "id": "3",
-          "title": "Patch analysis — random-key login",
-          "objective": "In an isolated lab only, identify the enforcement point that a patch would target so that a random key is accepted, and explain what the patch changes and what it does not change. Do not run a patched binary against a live game or account."
+          "title": "Patch it",
+          "objective": "In an isolated lab only, make a cloned copy accept a random key."
         }
       ],
       "downloadLinks": [
@@ -65,44 +65,7 @@
         }
       ],
       "url": "https://github.com/crackmelessions/crackme-lesson-challenge",
-      "original_note": "Screenshot: Wind RankPush 4.7.0, Time 07:43:59 09/12/2026, Input key prompt.",
-      "patch_basis": {
-        "clone": "cp crackme.elf crackme_patched.elf; work only on the clone; original SHA256 4f65e4e4d98c625ded06189dfec7c1d46ff39d6b0892f17a201e847d9c3c0c5a",
-        "anchors": [
-          {
-            "string": "Input key: ",
-            "va": "0x6f4b4",
-            "xref_va": "0xc99e0",
-            "note": "11 bytes, isatty at 0xc99d4, input read at 0xc9a00 into sp+0x88"
-          },
-          {
-            "string": "Cannot start. Check your key and connection, then try again.",
-            "va": "0x5136e",
-            "xref_va": "0xc5064",
-            "note": "60 bytes, mov w2, #0x3c at 0xc5070"
-          },
-          {
-            "string": "SSL: public key does not match pinned public key!",
-            "va": "0x52766",
-            "xref_va": "0x1347dc",
-            "note": "SSL pinning present"
-          },
-          {
-            "string": "/data/local/tmp/WindRankPushValues.json",
-            "va": "0x6f48e",
-            "note": "auth state / values file"
-          }
-        ],
-        "entry": "0xbb2d0",
-        "text_range": "0xbb2d0-0x21a830",
-        "patch_options": [
-          "NOP the conditional branch (d503201f)",
-          "Invert cbz/cbnz or b.ne/b.eq",
-          "Force auth return mov w0, #0/#1"
-        ],
-        "verify": "Run the patched clone in an isolated emulator with a random key e.g. TEST-1234; success path instead of 'Cannot start…'; check WindRankPushValues.json",
-        "limits": "Client patch cannot fix a server-side check; do not run a patched binary against a live game or account"
-      }
+      "original_note": "Screenshot: Wind RankPush 4.7.0, Time 07:43:59 09/12/2026, Input key prompt."
     }
   ]
 }
